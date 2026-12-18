@@ -4,12 +4,14 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
+
+import java.lang.reflect.Method;
 
 public class QuickRecClient implements ClientModInitializer {
     public static final Recorder RECORDER = new Recorder();
@@ -27,9 +29,25 @@ public class QuickRecClient implements ClientModInitializer {
                                 btn -> client.gui.setScreen(new RecordingsScreen(screen)))
                         .bounds(scaledWidth - 110, 10, 100, 20)
                         .build();
-                Screens.getButtons(screen).add(b);
+                addWidgetToScreen(screen, b);
             }
         });
+    }
+
+    // Calls Screen.addRenderableWidget (a protected method) by name.
+    private static void addWidgetToScreen(Screen screen, Object widget) {
+        try {
+            for (Method m : Screen.class.getDeclaredMethods()) {
+                if (m.getName().equals("addRenderableWidget") && m.getParameterCount() == 1) {
+                    m.setAccessible(true);
+                    m.invoke(screen, widget);
+                    return;
+                }
+            }
+            System.err.println("[QuickRec] addRenderableWidget not found");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void onTick(Minecraft mc) {
