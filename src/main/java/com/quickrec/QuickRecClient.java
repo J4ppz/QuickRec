@@ -1,0 +1,48 @@
+package com.quickrec;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
+
+public class QuickRecClient implements ClientModInitializer {
+    public static final Recorder RECORDER = new Recorder();
+    private boolean f9WasDown = false;
+
+    @Override
+    public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(c -> RECORDER.stop());
+    }
+
+    private void onTick(Minecraft mc) {
+        long window = GLFW.glfwGetCurrentContext();
+        boolean down = window != 0L
+                && GLFW.glfwGetKey(window, GLFW.GLFW_KEY_F9) == GLFW.GLFW_PRESS;
+        if (down && !f9WasDown) {
+            toggle(mc);
+        }
+        f9WasDown = down;
+
+        if (RECORDER.isRecording()) {
+            if (mc.player == null) {
+                RECORDER.stop();
+            } else {
+                RECORDER.tick(mc);
+            }
+        }
+    }
+
+    private void toggle(Minecraft mc) {
+        if (mc.player == null) return;
+        if (RECORDER.isRecording()) {
+            RECORDER.stop();
+            mc.player.displayClientMessage(Component.literal("Recording saved"), true);
+        } else {
+            RECORDER.start();
+            mc.player.displayClientMessage(Component.literal("Recording started"), true);
+        }
+    }
+}
