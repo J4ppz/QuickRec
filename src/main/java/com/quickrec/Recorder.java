@@ -122,7 +122,9 @@ public class Recorder {
         if (mc.options.keyAttack.isDown()) keys |= 128;
         if (mc.options.keyUse.isDown()) keys |= 256;
 
-        String screen = mc.screen == null ? "" : mc.screen.getClass().getSimpleName();
+        // Minecraft 26.2 moved the current screen into gui
+        var currentScreen = mc.gui.screen();
+        String screen = currentScreen == null ? "" : currentScreen.getClass().getSimpleName();
 
         StringBuilder sb = new StringBuilder(256);
         sb.append("{\"t\":").append(t)
