@@ -3,7 +3,11 @@ package com.quickrec;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -15,6 +19,17 @@ public class QuickRecClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
         ClientLifecycleEvents.CLIENT_STOPPING.register(c -> RECORDER.stop());
+
+        // "Recordings" button on the title screen
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof TitleScreen) {
+                Button b = Button.builder(Component.literal("Recordings"),
+                                btn -> client.gui.setScreen(new RecordingsScreen(screen)))
+                        .bounds(scaledWidth - 110, 10, 100, 20)
+                        .build();
+                Screens.getButtons(screen).add(b);
+            }
+        });
     }
 
     private void onTick(Minecraft mc) {
@@ -46,7 +61,6 @@ public class QuickRecClient implements ClientModInitializer {
         }
     }
 
-    // Minecraft 26.2 moved the action bar message into gui.hud
     private void notifyPlayer(Minecraft mc, String text) {
         mc.gui.hud.setOverlayMessage(Component.literal(text), false);
     }
