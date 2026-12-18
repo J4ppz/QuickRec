@@ -39,10 +39,15 @@ public class QuickRecClient implements ClientModInitializer {
         if (mc.player == null) return;
         if (RECORDER.isRecording()) {
             RECORDER.stop();
-            mc.player.displayClientMessage(Component.literal("Recording saved"), true);
+            notifyPlayer(mc, "Recording saved");
         } else {
             RECORDER.start();
-            mc.player.displayClientMessage(Component.literal("Recording started"), true);
+            notifyPlayer(mc, "Recording started");
         }
+    }
+
+    // Minecraft 26.2 moved the action bar message into gui.hud
+    private void notifyPlayer(Minecraft mc, String text) {
+        mc.gui.hud.setOverlayMessage(Component.literal(text), false);
     }
 }
