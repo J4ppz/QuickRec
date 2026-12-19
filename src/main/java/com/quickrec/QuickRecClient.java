@@ -20,7 +20,7 @@ public class QuickRecClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
-        ClientLifecycleEvents.CLIENT_STOPPING.register(c -> RECORDER.stop());
+        ClientLifecycleEvents.CLIENT_STOPPING.register(c -> stopAll());
 
         // "Recordings" button on the title screen
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
@@ -34,7 +34,6 @@ public class QuickRecClient implements ClientModInitializer {
         });
     }
 
-    // Calls Screen.addRenderableWidget (a protected method) by name.
     private static void addWidgetToScreen(Screen screen, Object widget) {
         try {
             for (Method m : Screen.class.getDeclaredMethods()) {
@@ -50,6 +49,11 @@ public class QuickRecClient implements ClientModInitializer {
         }
     }
 
+    private static void stopAll() {
+        WorldTap.end();
+        RECORDER.stop();
+    }
+
     private void onTick(Minecraft mc) {
         long window = GLFW.glfwGetCurrentContext();
         boolean down = window != 0L
@@ -61,7 +65,7 @@ public class QuickRecClient implements ClientModInitializer {
 
         if (RECORDER.isRecording()) {
             if (mc.player == null) {
-                RECORDER.stop();
+                stopAll();
             } else {
                 RECORDER.tick(mc);
             }
@@ -71,10 +75,11 @@ public class QuickRecClient implements ClientModInitializer {
     private void toggle(Minecraft mc) {
         if (mc.player == null) return;
         if (RECORDER.isRecording()) {
-            RECORDER.stop();
+            stopAll();
             notifyPlayer(mc, "Recording saved");
         } else {
             RECORDER.start();
+            WorldTap.start(mc);
             notifyPlayer(mc, "Recording started");
         }
     }
