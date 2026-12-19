@@ -24,6 +24,7 @@ public class RecordingsScreen extends Screen {
     private final Screen parent;
     private int page = 0;
     private String confirmDelete = null;
+    private String status = "";
 
     public RecordingsScreen(Screen parent) {
         super(Component.literal("Recordings"));
@@ -103,10 +104,16 @@ public class RecordingsScreen extends Screen {
             Path rec = all.get(i);
             String name = rec.getFileName().toString();
 
-            Button label = Button.builder(Component.literal(name + "   (" + duration(rec) + ")"), b -> { })
-                    .bounds(cx - 160, y, 250, 20).build();
+            Button label = Button.builder(Component.literal(name + "  (" + duration(rec) + ")"), b -> { })
+                    .bounds(cx - 170, y, 230, 20).build();
             label.active = false;
             this.addRenderableWidget(label);
+
+            this.addRenderableWidget(Button.builder(Component.literal("Play"), b -> {
+                        status = ReplayServer.start(rec);
+                        this.rebuildWidgets();
+                    })
+                    .bounds(cx + 65, y, 50, 20).build());
 
             boolean confirming = name.equals(confirmDelete);
             this.addRenderableWidget(Button.builder(
@@ -120,8 +127,15 @@ public class RecordingsScreen extends Screen {
                                 }
                                 this.rebuildWidgets();
                             })
-                    .bounds(cx + 95, y, 65, 20).build());
+                    .bounds(cx + 120, y, 55, 20).build());
             y += 26;
+        }
+
+        if (!status.isEmpty()) {
+            Button st = Button.builder(Component.literal(status), b -> { })
+                    .bounds(cx - 170, this.height - 60, 345, 20).build();
+            st.active = false;
+            this.addRenderableWidget(st);
         }
 
         this.addRenderableWidget(Button.builder(Component.literal("< Prev"), b -> {
