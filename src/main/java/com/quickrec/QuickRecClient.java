@@ -3,6 +3,8 @@ package com.quickrec;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -21,6 +23,11 @@ public class QuickRecClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
         ClientLifecycleEvents.CLIENT_STOPPING.register(c -> stopAll());
+
+        // Keep the world-join packets in memory (cleared on leaving the world)
+        ClientConfigurationConnectionEvents.INIT.register((handler, client) -> JoinBuffer.attach(handler));
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> JoinBuffer.finish());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> JoinBuffer.clear());
 
         // "Recordings" button on the title screen
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
@@ -62,6 +69,8 @@ public class QuickRecClient implements ClientModInitializer {
             toggle(mc);
         }
         f9WasDown = down;
+
+        WorldTap.tick(mc);
 
         if (RECORDER.isRecording()) {
             if (mc.player == null) {
