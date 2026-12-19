@@ -71,6 +71,7 @@ public class QuickRecClient implements ClientModInitializer {
         f9WasDown = down;
 
         WorldTap.tick(mc);
+         ReplayServer.tickCamera(mc);
 
         if (RECORDER.isRecording()) {
             if (mc.player == null) {
